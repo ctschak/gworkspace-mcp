@@ -29,7 +29,7 @@ If that finds nothing, the server was never registered — ask the user for the 
 ```bash
 node dist/cli.js accounts    # authorised accounts; * marks the global default
 node dist/cli.js profiles    # config/*.env profiles
-claude mcp list | grep -i sheet   # registered instances and their profiles
+claude mcp list | grep 'dist/index.js'   # registered instances and their profiles
 ```
 
 A profile is a `config/<name>.env` file naming one account. One MCP instance is registered per
@@ -39,8 +39,10 @@ profile, so the account follows from which instance is used.
 
 ## Job 1 — re-authorise an expired account
 
-The OAuth app is in Testing, so Google expires refresh tokens unpredictably — observed surviving 7
-days, dead by day 10. Nothing is broken when this happens.
+The OAuth app is in Testing, so Google expires refresh tokens after 7 days (Google's policy; observed
+lifetimes vary). Nothing is broken when this happens. Other causes — revocation, 6 months unused,
+the 100-token limit, Workspace session controls, a new scope — are tabled in the README section
+"When you will need to log in again"; the server shows the same message for all of them.
 
 **Find out which accounts are actually dead** rather than re-authorising all of them. Each login
 costs a browser round trip, so this is worth one command:
@@ -160,7 +162,7 @@ Name the instance after the identity, not the product — the name prefixes ever
 
 ```bash
 node dist/cli.js accounts
-claude mcp list | grep -i sheet
+claude mcp list | grep 'dist/index.js'
 ```
 
 MCP servers connect at session start, so **any session already running will not see the new instance

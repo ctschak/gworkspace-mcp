@@ -1,4 +1,10 @@
-# `gsheets-mcp` — a fully capable Google Sheets MCP layer
+# `gworkspace-mcp` — a fully capable Google Sheets and Docs MCP layer
+
+> Written as `gsheets-mcp` (Sheets only); Docs support was added later (§15). Runtime names —
+> `~/.config/gsheets-mcp/`, Keychain service `gsheets-mcp`, `GSHEETS_*` — keep the original name.
+>
+> This is a dated design record: early sections describe the plan as first written, and later
+> amendments (§11 onward) record where it changed. For current behaviour, the README is the reference.
 
 | | |
 |---|---|
@@ -59,7 +65,7 @@ listener, no third party in the data path.
   `target: es2022`.
 
 ```
-repos/gsheets-mcp/
+gworkspace-mcp/
   src/
     index.ts        stdio bootstrap, tool registration, --read-only gating
     auth.ts         OAuth flow, multi-account token store
@@ -162,7 +168,7 @@ mitigate it, and they are why the hatch is acceptable rather than reckless:
 ## 4. Authentication
 
 **OAuth 2.0 installed-app flow** — PKCE, loopback redirect on `127.0.0.1:<random port>`. One-time
-`gsheets-mcp login` opens the browser; after consent the refresh token runs unattended indefinitely.
+`node dist/cli.js login` opens the browser; after consent the refresh token runs unattended indefinitely.
 The server acts as the user, so it sees every sheet the user can see, with no re-sharing.
 
 ### Scopes — least privilege
@@ -184,8 +190,8 @@ means resolving "the sheet called Deal Tracker" to an id is deliberately **not**
 
 Required. Token store keyed by account email.
 
-- `gsheets-mcp login --account a@example.com` — repeatable; one credential entry per account.
-- `sheets_accounts` tool (and `gsheets-mcp accounts`) lists authorised accounts.
+- `node dist/cli.js login --account a@example.com` — repeatable; one credential entry per account.
+- `sheets_accounts` tool (and `node dist/cli.js accounts`) lists authorised accounts.
 - Every tool takes an optional `account`. Default from `GSHEETS_DEFAULT_ACCOUNT`. When two or more
   accounts are authorised and no default is set, the tool **errors asking which** — it never picks
   one. Silently writing to the right sheet under the wrong identity is worse than an error.
@@ -308,7 +314,7 @@ defending.
 | **3** | `sheets_batch_update_raw` first, then the Tier 3 wrappers over it | The hatch delivers full coverage immediately; the wrappers are then pure ergonomics on a proven path. |
 | **4** | `--read-only` mode, `GSHEETS_ALLOWED_IDS`, retry/backoff, tests, `claude mcp add` instructions | Hardening, once the surface is settled. |
 
-**Phase 1 done means:** `gsheets-mcp login` completes, `claude mcp list` shows the server connected,
+**Phase 1 done means:** `node dist/cli.js login` completes, `claude mcp list` shows the server connected,
 and `sheets_describe` on `1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd` returns its tabs with
 used-range bounds.
 
@@ -380,7 +386,7 @@ per Google account.
 
 `config/<name>.env` files, loaded by `--profile <name>` or `GSHEETS_PROFILE`, with `default.env`
 picked up automatically when neither is given. `src/config.ts` holds a ~40-line env parser rather
-than a dependency. New CLI command `gsheets-mcp profiles`; `login --profile <name>` authorises the
+than a dependency. New CLI command `node dist/cli.js profiles`; `login --profile <name>` authorises the
 account that profile names. `sheets_accounts` and the startup line both report the active profile.
 
 The registration shape becomes one server instance per profile:

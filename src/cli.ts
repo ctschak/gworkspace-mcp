@@ -8,19 +8,19 @@ import { login, listAccounts, setDefaultAccount, removeAccount, scopesForConfig 
 import { auditLogPath } from './audit.js';
 import { applyProfileFromArgs, listProfiles, profilePath, configDir } from './config.js';
 
-const USAGE = `gsheets-mcp — Google Sheets MCP server
+const USAGE = `gworkspace-mcp — Google Sheets and Docs MCP server
 
-  gsheets-mcp login [--account <email>]   authorise a Google account
-  gsheets-mcp accounts                    list authorised accounts
-  gsheets-mcp profiles                    list config/*.env profiles
-  gsheets-mcp default <email>             set the global default account
-  gsheets-mcp logout <email>              remove stored credentials
-  gsheets-mcp scopes                      show the scopes that would be requested
+  node dist/cli.js login [--account <email>]   authorise a Google account
+  node dist/cli.js accounts                    list authorised accounts
+  node dist/cli.js profiles                    list config/*.env profiles
+  node dist/cli.js default <email>             set the global default account
+  node dist/cli.js logout <email>              remove stored credentials
+  node dist/cli.js scopes                      show the scopes that would be requested
 
 Add --profile <name> to any command to load config/<name>.env first.
 
 The server is started by an MCP client, not from here:
-  claude mcp add gsheets -- node <abs path>/dist/index.js --profile work
+  claude mcp add -s user gws-work -- node <abs path>/dist/index.js --profile work
 `;
 
 function flag(argv: string[], name: string): string | undefined {
@@ -54,7 +54,7 @@ async function main(): Promise<number> {
     case 'accounts': {
       const index = await listAccounts();
       if (index.accounts.length === 0) {
-        process.stdout.write('No accounts authorised. Run: gsheets-mcp login\n');
+        process.stdout.write('No accounts authorised. Run: node dist/cli.js login\n');
         return 0;
       }
       for (const account of index.accounts) {
@@ -81,7 +81,7 @@ async function main(): Promise<number> {
     case 'default': {
       const account = argv[1];
       if (account === undefined) {
-        process.stderr.write('usage: gsheets-mcp default <email>\n');
+        process.stderr.write('usage: node dist/cli.js default <email>\n');
         return 2;
       }
       await setDefaultAccount(account);
@@ -92,7 +92,7 @@ async function main(): Promise<number> {
     case 'logout': {
       const account = argv[1];
       if (account === undefined) {
-        process.stderr.write('usage: gsheets-mcp logout <email>\n');
+        process.stderr.write('usage: node dist/cli.js logout <email>\n');
         return 2;
       }
       await removeAccount(account);

@@ -31,7 +31,7 @@ export async function recordWrite(entry: AuditEntry): Promise<void> {
   } catch (error) {
     // A failed audit write must be visible, but must not discard a write that
     // already succeeded against the API — so warn on stderr rather than throw.
-    process.stderr.write(`gsheets-mcp: audit log write failed (${(error as Error).message}): ${line}\n`);
+    process.stderr.write(`gworkspace-mcp: audit log write failed (${(error as Error).message}): ${line}\n`);
   }
 }
 

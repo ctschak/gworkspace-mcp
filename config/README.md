@@ -7,7 +7,7 @@ Only `example.env` is tracked by git. Every other `*.env` here is ignored.
 ## What a profile is, and is not
 
 A profile says **which account an instance acts as and what it may touch**. It holds no credentials.
-Refresh tokens live in the macOS Keychain keyed by account email, so every profile pointing at the
+Refresh tokens live in the macOS Keychain (elsewhere, a 0600 file under `~/.config/gsheets-mcp/tokens/`) keyed by account email, so every profile pointing at the
 same account shares one stored token — authorise once, use from any profile.
 
 That split is deliberate: profiles are configuration you might one day want to check in or share the

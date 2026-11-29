@@ -220,7 +220,7 @@ export async function listAccounts(): Promise<AccountsIndex> {
 export async function setDefaultAccount(account: string): Promise<void> {
   const index = await readIndex();
   if (!index.accounts.includes(account)) {
-    throw new AuthError(`${account} is not authorised — run: gsheets-mcp login --account ${account}`);
+    throw new AuthError(`${account} is not authorised — run: node dist/cli.js login --account ${account}`);
   }
   await writeIndex({ ...index, default: account });
 }
@@ -251,7 +251,7 @@ export async function resolveAccount(requested?: string): Promise<string> {
   if (requested !== undefined) {
     if (!index.accounts.includes(requested)) {
       throw new AuthError(
-        `${requested} is not authorised. Authorised: ${index.accounts.join(', ') || '(none)'}. Run: gsheets-mcp login --account ${requested}`,
+        `${requested} is not authorised. Authorised: ${index.accounts.join(', ') || '(none)'}. Run: node dist/cli.js login --account ${requested}`,
       );
     }
     return requested;
@@ -262,10 +262,10 @@ export async function resolveAccount(requested?: string): Promise<string> {
   if (index.default !== undefined) return index.default;
   if (index.accounts.length === 1) return index.accounts[0] as string;
   if (index.accounts.length === 0) {
-    throw new AuthError('no Google account authorised yet — run: gsheets-mcp login');
+    throw new AuthError('no Google account authorised yet — run: node dist/cli.js login');
   }
   throw new AuthError(
-    `several accounts authorised (${index.accounts.join(', ')}) and no default set. Pass "account", or set GSHEETS_DEFAULT_ACCOUNT, or run: gsheets-mcp login --set-default <email>`,
+    `several accounts authorised (${index.accounts.join(', ')}) and no default set. Pass "account", or set GSHEETS_DEFAULT_ACCOUNT, or run: node dist/cli.js default <email>`,
   );
 }
 
@@ -283,7 +283,7 @@ export async function getAuthClient(requestedAccount?: string): Promise<{ client
 
   const token = await loadToken(account);
   if (token === undefined) {
-    throw new AuthError(`no stored credentials for ${account} — run: gsheets-mcp login --account ${account}`);
+    throw new AuthError(`no stored credentials for ${account} — run: node dist/cli.js login --account ${account}`);
   }
   const { clientId, clientSecret } = await loadClientCredentials();
   const client = new OAuth2Client({ clientId, clientSecret });
@@ -357,8 +357,8 @@ export async function login(options: { account?: string; openBrowser?: boolean }
       const returnedState = url.searchParams.get('state');
       const finish = (message: string): void => {
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-        res.end(`<!doctype html><meta charset="utf-8"><title>gsheets-mcp</title>
-<body style="font:16px system-ui;padding:3rem;max-width:32rem"><h1>gsheets-mcp</h1><p>${message}</p></body>`);
+        res.end(`<!doctype html><meta charset="utf-8"><title>gworkspace-mcp</title>
+<body style="font:16px system-ui;padding:3rem;max-width:32rem"><h1>gworkspace-mcp</h1><p>${message}</p></body>`);
       };
 
       clearTimeout(timeout);
@@ -382,7 +382,7 @@ export async function login(options: { account?: string; openBrowser?: boolean }
     });
   });
 
-  process.stderr.write(`\nOpen this URL to authorise gsheets-mcp:\n\n${authUrl}\n\n`);
+  process.stderr.write(`\nOpen this URL to authorise gworkspace-mcp:\n\n${authUrl}\n\n`);
   if (options.openBrowser !== false && platform() === 'darwin') {
     try {
       await execFileAsync('open', [authUrl]);
@@ -401,7 +401,7 @@ export async function login(options: { account?: string; openBrowser?: boolean }
   const { tokens } = await client.getToken({ code, codeVerifier: codeVerifier.codeVerifier });
   if (tokens.refresh_token === undefined || tokens.refresh_token === null) {
     throw new AuthError(
-      'Google returned no refresh token. Revoke gsheets-mcp at https://myaccount.google.com/permissions and log in again.',
+      'Google returned no refresh token. Revoke this app at https://myaccount.google.com/permissions and log in again.',
     );
   }
 

@@ -25,7 +25,7 @@ function payload(response) {
 test('create a scratch spreadsheet', { skip }, async () => {
   const { create } = await import('../dist/tools/write.js');
   const result = payload(
-    await create(context, { title: `gsheets-mcp smoke ${new Date().toISOString()}`, tabs: ['Data', 'Scratch'] }),
+    await create(context, { title: `gworkspace-mcp smoke ${new Date().toISOString()}`, tabs: ['Data', 'Scratch'] }),
   );
   spreadsheetId = result.spreadsheetId;
   spreadsheetUrl = result.spreadsheetUrl;

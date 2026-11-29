@@ -59,7 +59,7 @@ only if the re-auth becomes frequent enough to annoy — no code changes either 
 ## Headless/CI has no credential path
 
 Still TBD from `design.md` §9. The OAuth flow needs a browser once; afterwards the refresh token runs
-unattended, but only where a Keychain and a stored token exist. Running in CI or a container would
+unattended, but only where a stored token exists (Keychain or 0600 file). Running in CI or a container would
 need either a user refresh token as a CI secret (large blast radius — it reaches every file the user
 owns) or a service-account path (robot identity, per-file sharing, edits attributed to the robot).
 

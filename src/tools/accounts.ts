@@ -22,6 +22,6 @@ export async function accounts(context: ToolContext): Promise<ToolResponse> {
     mode: context.config.readOnly ? 'read-only' : 'read-write',
     writeAllowlist: context.config.allowedIds.length > 0 ? context.config.allowedIds : 'all spreadsheets',
     auditLog: auditLogPath(),
-    ...(index.accounts.length === 0 && { hint: 'no accounts yet — run: gsheets-mcp login' }),
+    ...(index.accounts.length === 0 && { hint: 'no accounts yet — run: node dist/cli.js login' }),
   });
 }

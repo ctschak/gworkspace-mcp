@@ -1,6 +1,6 @@
 # Google Cloud setup
 
-Everything needed to get an OAuth client for `gsheets-mcp`, in the order that works, with the two
+Everything needed to get an OAuth client for `gworkspace-mcp`, in the order that works, with the two
 places it actually goes wrong.
 
 Google renamed this area to **Google Auth Platform**; older consoles say **APIs & Services → OAuth
@@ -78,7 +78,9 @@ stays disabled until all four branding fields exist:
 
 Standing up two hosted pages for a consent screen only you will ever see is a poor trade for a local
 single-user tool. The accepted cost of staying in Testing is that **Google expires the refresh token
-after about 7 days**. Nothing else differs. The server turns that expiry into a clear instruction
+after 7 days** (Google's policy, subject to change — see the README's
+[re-authorisation section](../README.md#re-authorisation-and-token-lifetime) for this and every other
+re-auth scenario). Nothing else differs. The server turns that expiry into a clear instruction
 rather than a raw `invalid_grant` — see the README.
 
 ## 5. OAuth client
@@ -120,7 +122,8 @@ node dist/cli.js login --profile <name>
 Browser opens → choose the account → *"Google hasn't verified this app"* → **Advanced → Go to …
 (unsafe)** → grant. That warning is expected and permanent for an unverified app; it is not an error.
 
-The refresh token goes to the macOS Keychain (service `gsheets-mcp`, account = the email).
+The refresh token goes to the macOS Keychain (service `gsheets-mcp`, account = the email); on other
+platforms, to `~/.config/gsheets-mcp/tokens/<email>.json` at mode 0600.
 
 ---
 
@@ -133,7 +136,7 @@ The refresh token goes to the macOS Keychain (service `gsheets-mcp`, account = t
 | `Drive API has not been used in project …` when a live test cleans up | Drive API not enabled | Step 2; wait a minute after enabling |
 | `Docs API has not been used in project …` | Docs API not enabled | Step 2 |
 | An API you *did* enable still reports disabled | Enabled on a different project, or the console is signed into another Google account | Compare the project number in the error with your client id prefix; pin the project in the URL |
-| `invalid_grant`, roughly weekly | Refresh token expired — app is in Testing, by design | Re-run `login`; the server prints the exact command |
+| `invalid_grant`, roughly weekly | Refresh token expired — app is in Testing, by design | Re-run `login`; the server prints the exact command. Other causes: [README](../README.md#when-you-will-need-to-log-in-again) |
 | Publish button greyed out | Sensitive scope needs homepage + privacy-policy URLs | Expected. Stay in Testing |
 | `redirect_uri_mismatch` | Client was created as *Web application* | Recreate as **Desktop app** |
 | Google returned no refresh token | Re-consent without `prompt=consent` | Revoke at [myaccount.google.com/permissions](https://myaccount.google.com/permissions) and log in again |
