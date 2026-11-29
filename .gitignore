@@ -1,0 +1,18 @@
+node_modules/
+dist/
+*.log
+
+# Profiles are local configuration. Only the template is tracked.
+config/*.env
+!config/example.env
+
+# OAuth client credentials — never committed, even though an installed-app
+# secret is not a true secret under the OAuth spec.
+client_secret*.json
+client.json
+.env
+
+# Local agent / OS files
+CLAUDE.local.md
+.claude/settings.local.json
+.DS_Store

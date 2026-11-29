@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run typecheck)",
+      "Bash(npm run build)",
+      "Bash(npm test)",
+      "Bash(node dist/cli.js accounts)",
+      "Bash(node dist/cli.js profiles)",
+      "Bash(node dist/cli.js --help)"
+    ],
+    "deny": []
+  }
+}
